@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Детейлинг — расчёт стоимости</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1115;
+      color: #f4f6f8;
+      padding: 24px 16px;
+    }
+    .box {
+      max-width: 480px;
+      margin: 0 auto;
+      background: #171a21;
+      border: 1px solid #2a2f3a;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0 0 16px; color: #a4adbd; font-size: 14px; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid #2a2f3a;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .total {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 16px 0;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: #22c55e;
+      color: #08130c;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Калькулятор записи</h1>
+    <p>Отметь услуги — сумма пересчитается сама.</p>
+
+    <label>
+      <span><input type="checkbox" class="srv" data-name="Мойка кузова" data-price="6000" checked> Мойка кузова</span>
+      <strong>6 000 ₸</strong>
+    </label>
+    <label>
+      <span><input type="checkbox" class="srv" data-name="Химчистка салона" data-price="25000"> Химчистка салона</span>
+      <strong>25 000 ₸</strong>
+    </label>
+    <label>
+      <span><input type="checkbox" class="srv" data-name="Полировка" data-price="35000"> Полировка</span>
+      <strong>35 000 ₸</strong>
+    </label>
+
+    <div class="total">Итого: <span id="sum">6 000</span> ₸</div>
+    <button id="send">Записаться в WhatsApp</button>
+  </div>
+
+  <script>
+    const checks = [...document.querySelectorAll('.srv')];
+    const sumEl = document.getElementById('sum');
+    const btn = document.getElementById('send');
+
+    function calc() {
+      const total = checks.reduce((acc, el) => el.checked ? acc + Number(el.dataset.price) : acc, 0);
+      sumEl.textContent = total.toLocaleString('ru-RU');
+      return total;
+    }
+
+    checks.forEach(el => el.addEventListener('change', calc));
+    calc();
+
+    btn.addEventListener('click', () => {
+      const selected = checks.filter(el => el.checked).map(el => el.dataset.name);
+      const total = calc();
+      const text = encodeURIComponent(
+        `Привет! Хочу записаться: ${selected.join(', ') || 'без выбора'}. Сумма: ${total.toLocaleString('ru-RU')} ₸`
+      );
+      const testPhone = '77075150312';
+      window.open(`https://wa.me/${testPhone}?text=${text}`, '_blank');
+    });
+  </script>
+</body>
+</html>
